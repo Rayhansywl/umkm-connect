@@ -33,9 +33,14 @@ const STORAGE_KEYS = {
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState(() => {
-    const saved = localStorage.getItem(STORAGE_KEYS.USER);
-    if (saved) {
-      try {
+    try {
+      localStorage.removeItem(STORAGE_KEYS.USER);
+    } catch {
+      // ignore
+    }
+    try {
+      const saved = sessionStorage.getItem(STORAGE_KEYS.USER);
+      if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed?.name === 'Raka Pratama' || parsed?.role === 'owner' || parsed?.email === 'owner@cleanshoes.com') {
           return { ...parsed, name: 'Chief Farhan', role: 'owner' };
@@ -44,22 +49,15 @@ export default function App() {
           return { ...parsed, name: 'Karyawan', role: 'kasir' };
         }
         return parsed;
-      } catch {
-        return null;
       }
+    } catch {
+      return null;
     }
-    // Default sesi awal login sebagai Chief Farhan (Owner)
-    return {
-      id: 1,
-      name: 'Chief Farhan',
-      email: 'owner@cleanshoes.com',
-      role: 'owner',
-      nama_toko: 'CleanShoes Studio',
-    };
+    return null;
   });
 
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    return true;
+    return Boolean(currentUser);
   });
 
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -120,8 +118,14 @@ export default function App() {
   const [preSelectedCustomerId, setPreSelectedCustomerId] = useState(null);
 
   useEffect(() => {
-    if (currentUser) {
-      localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(currentUser));
+    try {
+      if (currentUser) {
+        sessionStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(currentUser));
+      } else {
+        sessionStorage.removeItem(STORAGE_KEYS.USER);
+      }
+    } catch {
+      // ignore
     }
   }, [currentUser]);
 
@@ -157,14 +161,23 @@ export default function App() {
     setCurrentUser(userData);
     setIsAuthenticated(true);
     setActiveTab('dashboard');
-    localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userData));
+    try {
+      sessionStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userData));
+    } catch {
+      // ignore
+    }
   };
 
   const handleLogout = () => {
     setIsAuthenticated(false);
     setCurrentUser(null);
     setActiveTab('dashboard');
-    localStorage.removeItem(STORAGE_KEYS.USER);
+    try {
+      sessionStorage.removeItem(STORAGE_KEYS.USER);
+      localStorage.removeItem(STORAGE_KEYS.USER);
+    } catch {
+      // ignore
+    }
   };
 
   const handleNavigate = (tab) => {

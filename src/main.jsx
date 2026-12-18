@@ -20,6 +20,7 @@ class ErrorBoundary extends Component {
   handleReset = () => {
     try {
       localStorage.clear();
+      sessionStorage.clear();
     } catch {
       // ignore
     }
